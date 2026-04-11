@@ -76,7 +76,7 @@ mapMaybe2 f (Just x) (Just y) = Just $ f x y
 -- Note! Do not change the definition of palindromeHalfs
 
 palindromeHalfs :: [String] -> [String]
-palindromeHalfs xs = map firstHalf (filter palindrome xs)
+palindromeHalfs xs = map firstHalf $ filter palindrome xs
 
 firstHalf a = take n a
   where
@@ -84,7 +84,7 @@ firstHalf a = take n a
     half = div len 2
     n = if odd len then half + 1 else half
 
-palindrome x = if reverse x == x then True else False
+palindrome x = reverse x == x
 
 ------------------------------------------------------------------------------
 -- Ex 5: Implement a function capitalize that takes in a string and
@@ -207,6 +207,12 @@ joinToLength x xs = [a ++ b | a <- xs, b <- xs, length (a ++ b) == x]
 --   [] +|+ [True]        ==> [True]
 --   [] +|+ []            ==> []
 
+(+|+) :: [a] -> [a] -> [a]
+[] +|+ [] = []
+[] +|+ y = [head y]
+x +|+ [] = [head x]
+x +|+ y = [head x] ++ [head y]
+
 ------------------------------------------------------------------------------
 -- Ex 11: remember the lectureParticipants example from Lecture 2? We
 -- used a value of type [Either String Int] to store some measurements
@@ -222,7 +228,7 @@ joinToLength x xs = [a ++ b | a <- xs, b <- xs, length (a ++ b) == x]
 --   sumRights [Left "bad!", Left "missing"]         ==>  0
 
 sumRights :: [Either a Int] -> Int
-sumRights = todo
+sumRights = sum . map (either (const 0) id)
 
 ------------------------------------------------------------------------------
 -- Ex 12: recall the binary function composition operation
@@ -238,7 +244,8 @@ sumRights = todo
 --   multiCompose [(3*), (2^), (+1)] 0 ==> 6
 --   multiCompose [(+1), (2^), (3*)] 0 ==> 2
 
-multiCompose fs = todo
+multiCompose [] x = x
+multiCompose (f : fs) x = f (multiCompose fs x)
 
 ------------------------------------------------------------------------------
 -- Ex 13: let's consider another way to compose multiple functions. Given
@@ -259,7 +266,9 @@ multiCompose fs = todo
 --   multiApp id [head, (!!2), last] "axbxc" ==> ['a','b','c'] i.e. "abc"
 --   multiApp sum [head, (!!2), last] [1,9,2,9,3] ==> 6
 
-multiApp = todo
+multiApp :: ([a] -> t) -> [p -> a] -> p -> t
+multiApp fn [] x = fn []
+multiApp fn ls x = fn $ map ($ x) ls
 
 ------------------------------------------------------------------------------
 -- Ex 14: in this exercise you get to implement an interpreter for a
@@ -294,4 +303,14 @@ multiApp = todo
 -- function, the surprise won't work. See section 3.8 in the material.
 
 interpreter :: [String] -> [String]
-interpreter commands = todo
+interpreter cmds = words $ interpreter' cmds 0 0 ""
+
+interpreter' :: [String] -> Int -> Int -> String -> String
+interpreter' [] x y out = out
+interpreter' (a : ab) x y out
+  | a == "up" = interpreter' ab x (y + 1) out
+  | a == "down" = interpreter' ab x (y - 1) out
+  | a == "left" = interpreter' ab (x - 1) y out
+  | a == "right" = interpreter' ab (x + 1) y out
+  | a == "printX" = interpreter' ab x y (out ++ show x ++ " ")
+  | a == "printY" = interpreter' ab x y (out ++ show y ++ " ")
