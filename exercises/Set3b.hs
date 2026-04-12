@@ -58,7 +58,6 @@ sums' high start
 
 addUp :: Int -> Int -> Int
 addUp low high
-  | low > high = 0
   | low == high = low
   | otherwise = low + addUp (low + 1) high
 
@@ -74,7 +73,9 @@ addUp low high
 --   mylast 0 [1,2,3] ==> 3
 
 mylast :: a -> [a] -> a
-mylast def xs = todo
+mylast def [] = def
+mylast def (x : []) = x
+mylast def (x : xs) = mylast def xs
 
 ------------------------------------------------------------------------------
 -- Ex 4: safe list indexing. Define a function indexDefault so that
@@ -92,7 +93,14 @@ mylast def xs = todo
 --   indexDefault ["a","b","c"] (-1) "d" ==> "d"
 
 indexDefault :: [a] -> Int -> a -> a
-indexDefault xs i def = todo
+indexDefault xs i def = indexDefault' xs i def 0
+
+indexDefault' :: [a] -> Int -> a -> Int -> a
+indexDefault' [] i def acc = def
+indexDefault' (x : xs) i def acc
+  | i < 0 = def
+  | acc == i = x
+  | otherwise = indexDefault' xs i def (acc + 1)
 
 ------------------------------------------------------------------------------
 -- Ex 5: define a function that checks if the given list is in
@@ -108,7 +116,14 @@ indexDefault xs i def = todo
 --   sorted [7,2,7] ==> False
 
 sorted :: [Int] -> Bool
-sorted xs = todo
+sorted [] = True
+sorted (x : xs) = sorted' xs x
+
+sorted' :: [Int] -> Int -> Bool
+sorted' [] _ = True
+sorted' (x : xs) prev
+  | x >= prev = sorted' xs x
+  | otherwise = False
 
 ------------------------------------------------------------------------------
 -- Ex 6: compute the partial sums of the given list like this:
@@ -120,7 +135,12 @@ sorted xs = todo
 -- Use pattern matching and recursion (and the list constructors : and [])
 
 sumsOf :: [Int] -> [Int]
-sumsOf xs = todo
+sumsOf [] = []
+sumsOf xs = sumsOf' xs 0
+
+sumsOf' :: [Int] -> Int -> [Int]
+sumsOf' (x : []) acc = (acc + x) : []
+sumsOf' (x : xs) acc = (acc + x) : sumsOf' xs (acc + x)
 
 ------------------------------------------------------------------------------
 -- Ex 7: implement the function merge that merges two sorted lists of
@@ -135,7 +155,13 @@ sumsOf xs = todo
 --   merge [1] [2,3,4,5,6] ==> [1,2,3,4,5,6]
 
 merge :: [Int] -> [Int] -> [Int]
-merge xs ys = todo
+merge [] [] = []
+merge (x : xs) [] = x : merge xs []
+merge [] (y : ys) = y : merge ys []
+merge (x : xs) (y : ys)
+  | x < y = x : merge xs (y : ys)
+  | x == y = x : y : merge xs ys
+  | otherwise = y : merge (x : xs) ys
 
 ------------------------------------------------------------------------------
 -- Ex 8: compute the biggest element, using a comparison function
@@ -163,7 +189,10 @@ merge xs ys = todo
 --     ==> ("Mouse",8)
 
 mymaximum :: (a -> a -> Bool) -> a -> [a] -> a
-mymaximum bigger initial xs = todo
+mymaximum bigger initial [] = initial
+mymaximum bigger initial (x : xs)
+  | bigger initial x = mymaximum bigger initial xs
+  | otherwise = mymaximum bigger x xs
 
 ------------------------------------------------------------------------------
 -- Ex 9: define a version of map that takes a two-argument function
@@ -177,7 +206,10 @@ mymaximum bigger initial xs = todo
 -- Use recursion and pattern matching. Do not use any library functions.
 
 map2 :: (a -> b -> c) -> [a] -> [b] -> [c]
-map2 f as bs = todo
+map2 _ [] [] = []
+map2 f as [] = map2 f [] []
+map2 f [] xs = map2 f [] []
+map2 f (a : as) (x : xs) = f a x : map2 f as xs
 
 ------------------------------------------------------------------------------
 -- Ex 10: implement the function maybeMap, which works a bit like a
@@ -201,4 +233,7 @@ map2 f as bs = todo
 --   ==> []
 
 maybeMap :: (a -> Maybe b) -> [a] -> [b]
-maybeMap f xs = todo
+maybeMap f [] = []
+maybeMap f (x : xs) = case f x of
+  Just y -> y : maybeMap f xs
+  Nothing -> maybeMap f xs
